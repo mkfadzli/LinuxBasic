@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Basics</title>
+<meta name="description" content="Getting started with networking, scripting, and security in Kali">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+    --bg:#0b1220;--surface:#131c2e;--surface2:#182238;--surface3:#1f2a42;--border:rgba(255,255,255,0.08);
+    --text:#e8edf5;--text-dim:#93a1b8;--accent:#e6bd54;--accent-dim:rgba(230,189,84,0.14);
+    --accent2:#5b8fd6;--glow:rgba(230,189,84,0.22);--radius:18px;--radius-sm:12px;}
+:root{
+  --font-body:'Sora', system-ui, sans-serif;
+  --font-display:'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-mono:'IBM Plex Mono', monospace;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:72px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --shadow-md:0 8px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.08);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.65;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word;
+  background-image:
+    radial-gradient(ellipse 120% 80% at 100% -20%,var(--accent-dim) 0%,transparent 55%),
+    radial-gradient(circle at 0% 100%,color-mix(in srgb,var(--accent2) 8%,transparent) 0%,transparent 40%);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;opacity:.28;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:72px 72px;mask-image:radial-gradient(ellipse at 50% -10%,black 18%,transparent 72%);
+}
+.dash-shell{
+  position:relative;max-width:1320px;margin:0 auto;padding:0 var(--space-5) var(--space-8);
+  display:grid;grid-template-columns:1fr;gap:0;
+}
+.dash-shell--nav{grid-template-columns:188px 1fr;gap:0 40px}
+.dash{position:relative;min-width:0}
+.dash-shell--nav .dash::before{
+  content:'';position:absolute;left:0;top:220px;bottom:80px;width:2px;
+  background:linear-gradient(to bottom,var(--accent),color-mix(in srgb,var(--accent) 18%,transparent) 85%,transparent);
+  opacity:.4;border-radius:2px;
+}
+
+/* --- Sticky section navigation --- */
+.toc{
+  position:sticky;top:24px;align-self:start;padding:14px 0;
+  grid-row:1/-1;max-height:calc(100dvh - 48px);overflow-y:auto;
+}
+.toc::-webkit-scrollbar{width:3px}
+.toc::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+.toc-title{
+  font-family:var(--font-mono);font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.18em;color:var(--text-dim);padding:0 0 10px;margin-bottom:8px;border-bottom:1px solid var(--border);
+}
+.toc a{
+  display:flex;align-items:baseline;gap:8px;font-size:11px;color:var(--text-dim);text-decoration:none;
+  padding:6px 8px;border-radius:6px;border-left:2px solid transparent;transition:color .15s,background .15s,border-color .15s;
+  line-height:1.35;margin-bottom:2px;
+}
+.toc a:hover{color:var(--text);background:var(--surface2)}
+.toc a.active{color:var(--text);border-left-color:var(--accent);background:color-mix(in srgb,var(--accent-dim) 55%,transparent)}
+.toc__num{font-family:var(--font-mono);font-size:9px;color:var(--accent);flex-shrink:0}
+
+/* --- Hero masthead --- */
+.hero-masthead{
+  position:relative;margin:0 calc(-1 * var(--space-5)) var(--space-6);
+  padding:var(--space-8) var(--space-5) var(--space-6);
+  min-height:min(46vh,520px);display:flex;flex-direction:column;justify-content:flex-end;
+  border-bottom:1px solid var(--border);
+  background:
+    linear-gradient(165deg,color-mix(in srgb,var(--surface) 70%,transparent),transparent 55%),
+    radial-gradient(ellipse 90% 70% at 85% 0%,var(--accent-dim) 0%,transparent 58%),
+    radial-gradient(circle at 10% 90%,color-mix(in srgb,var(--accent2) 10%,transparent) 0%,transparent 45%);
+}
+.hero-masthead::after{
+  content:'';position:absolute;left:var(--space-5);bottom:-1px;width:min(280px,42%);height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;
+}
+.hero-orb{
+  position:absolute;right:4%;top:8%;width:min(360px,42vw);height:min(360px,42vw);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 35%,var(--glow),transparent 68%);
+  filter:blur(48px);opacity:.75;
+}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(to bottom,black 20%,transparent 90%);
+}
+.hero-eyebrow{
+  position:relative;display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--accent);
+}
+.hero-eyebrow::before{content:'';width:32px;height:1px;background:currentColor;opacity:.55}
+.hero-title{
+  position:relative;font-family:var(--font-display);font-weight:400;font-style:normal;
+  font-size:clamp(2.5rem,7.5vw,4.75rem);line-height:1.12;letter-spacing:-0.02em;
+  margin:var(--space-4) 0 0;max-width:14ch;color:var(--text);
+  padding-left:var(--space-4);
+  border-left:2px solid color-mix(in srgb,var(--text) 22%,var(--border));
+}
+.hero-sub{
+  position:relative;font-family:var(--font-body);font-size:clamp(1rem,1.8vw,1.2rem);
+  color:var(--text-dim);max-width:58ch;margin:var(--space-4) 0 0;
+  padding:var(--space-3) 0 0 var(--space-4);
+  border-left:1px solid color-mix(in srgb,var(--text) 12%,var(--border));
+  line-height:1.55;letter-spacing:0;
+}
+.hero-meta{position:relative;display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
+.hero-meta__chip{
+  font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;
+  padding:7px 13px;border-radius:999px;background:color-mix(in srgb,var(--surface2) 80%,var(--bg));
+  border:1px solid var(--border);color:var(--text-dim);backdrop-filter:blur(6px);
+}
+.hero-meta__chip--accent{
+  background:var(--accent-dim);border-color:color-mix(in srgb,var(--accent) 35%,var(--border));color:var(--accent);
+}
+
+/* --- Block shell --- */
+.blk{
+  position:relative;margin:var(--space-5) 0;padding:var(--space-5) var(--space-5) var(--space-5) calc(var(--space-5) + 10px);
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);scroll-margin-top:88px;
+  animation:rise .55s var(--ease) both;animation-delay:calc(var(--bi,0) * .04s);
+  transition:box-shadow .2s var(--ease),border-color .2s var(--ease);
+}
+.blk:hover{box-shadow:var(--shadow-md)}
+.blk::before{
+  content:'';position:absolute;left:0;top:var(--space-4);bottom:var(--space-4);width:3px;border-radius:3px;
+  background:color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.blk--kpi::before{background:var(--accent)}
+.blk--table::before{background:var(--accent2)}
+.blk--timeline::before{background:color-mix(in srgb,var(--accent) 65%,var(--accent2))}
+.blk--callout::before{background:color-mix(in srgb,var(--accent2) 80%,var(--accent))}
+.blk--hero{
+  padding:var(--space-6);margin:var(--space-6) 0;
+  background:
+    linear-gradient(145deg,color-mix(in srgb,var(--surface) 92%,var(--accent) 8%),var(--surface));
+  border-color:color-mix(in srgb,var(--accent) 35%,var(--border));
+  box-shadow:var(--shadow-lg);
+}
+.blk--hero::before{background:linear-gradient(to bottom,var(--accent),var(--accent2));width:4px}
+.blk--primary{box-shadow:var(--shadow-md)}
+.blk--primary::before{background:var(--accent);opacity:.75}
+.blk--support{background:color-mix(in srgb,var(--surface) 94%,var(--bg) 6%)}
+.blk--reference{background:color-mix(in srgb,var(--bg) 50%,var(--surface) 50%);opacity:.95}
+.blk--collapsible{padding:0;overflow:hidden}
+.blk--collapsible::before{display:none}
+
+.blk__meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3)}
+.blk__index{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.08em;
+  color:var(--accent);min-width:28px;
+}
+.blk__type{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);
+}
+.blk__glyph{color:var(--accent);font-size:11px}
+.blk__tier{
+  margin-left:auto;font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.1em;
+  padding:3px 8px;border-radius:999px;background:var(--accent-dim);color:var(--accent);
+}
+.blk--reference .blk__tier,.blk--collapsible .blk__summary-type{background:var(--surface3);color:var(--text-dim)}
+.blk__title{
+  font-family:var(--font-display);font-size:clamp(1.3rem,2.6vw,2rem);margin:0 0 var(--space-2);
+  font-weight:400;letter-spacing:-0.02em;line-height:1.15;color:var(--text);
+}
+.blk--hero .blk__title{font-size:clamp(1.55rem,3.2vw,2.35rem);line-height:1.12}
+.blk__lede{color:var(--text-dim);margin:0 0 var(--space-4);max-width:72ch;font-size:1rem}
+
+/* --- Collapsible reference blocks --- */
+.blk__summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--space-3);
+  padding:var(--space-4) var(--space-5);font-family:var(--font-mono);font-size:13px;font-weight:600;
+}
+.blk__summary::-webkit-details-marker{display:none}
+.blk__summary::after{
+  content:'Expand';margin-left:auto;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);
+}
+details[open] .blk__summary::after{content:'Collapse'}
+.blk__summary-index{color:var(--accent);font-size:11px}
+.blk__summary-text{flex:1;min-width:0;font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--text)}
+.blk__summary-type{
+  font-size:9px;text-transform:uppercase;letter-spacing:.12em;padding:3px 8px;border-radius:999px;
+  background:var(--accent-dim);color:var(--accent);
+}
+.blk__reveal{padding:0 var(--space-5) var(--space-5);border-top:1px solid var(--border)}
+
+/* --- KPI bento --- */
+.kpi-bento{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--space-4);margin-top:var(--space-2);
+}
+.kpi-bento--spotlight{grid-template-columns:repeat(12,minmax(0,1fr))}
+.kpi{
+  position:relative;padding:var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  animation:pop .45s var(--ease) both;animation-delay:calc(var(--i,0) * .05s);
+  overflow:hidden;transition:transform .2s var(--ease),border-color .2s var(--ease);
+}
+.kpi:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 30%,var(--border))}
+.kpi__bar{
+  height:3px;border-radius:999px;background:color-mix(in srgb,var(--border) 80%,transparent);
+  margin-bottom:var(--space-3);overflow:hidden;
+}
+.kpi__bar span{display:block;height:100%;border-radius:inherit;background:var(--accent);opacity:.85}
+.kpi--lead .kpi__bar span{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.kpi::after{
+  content:'';position:absolute;inset:auto -20% -40% auto;width:80px;height:80px;border-radius:50%;
+  background:var(--accent-dim);filter:blur(20px);opacity:.5;
+}
+.kpi--lead{grid-column:span 2}
+.kpi-bento--spotlight .kpi--lead{grid-column:span 6}
+.kpi-bento--spotlight .kpi:not(.kpi--lead){grid-column:span 3}
+.kpi__value{
+  position:relative;font-family:var(--font-display);font-size:clamp(1.75rem,4vw,2.5rem);
+  font-weight:400;letter-spacing:-0.02em;line-height:1.08;font-variant-numeric:tabular-nums;
+  color:var(--text);
+}
+.kpi--lead .kpi__value{font-size:clamp(2.2rem,5vw,3.4rem);color:var(--accent)}
+.blk--hero .kpi--lead .kpi__value{color:var(--text)}
+.kpi__label{
+  position:relative;margin-top:var(--space-2);
+  font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);
+}
+
+/* --- Insight deck --- */
+.insight-deck{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--space-4);margin-top:var(--space-2);
+}
+.insight-deck--hero{grid-template-columns:repeat(12,minmax(0,1fr))}
+.insight-card{
+  display:flex;gap:var(--space-3);padding:var(--space-4);
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * .04s);
+  transition:transform .2s var(--ease),border-color .2s var(--ease);
+}
+.insight-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 25%,var(--border))}
+.insight-card--featured{grid-column:span 2;background:color-mix(in srgb,var(--surface2) 80%,var(--accent-dim))}
+.insight-deck--hero .insight-card--featured{grid-column:span 7}
+.insight-deck--hero .insight-card:not(.insight-card--featured){grid-column:span 5}
+.insight-card__num{
+  flex-shrink:0;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;
+  font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--accent);
+  background:var(--accent-dim);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border));
+}
+.insight-card__body h4{margin:0 0 6px;font-family:var(--font-display);font-size:15px;font-weight:400;letter-spacing:-0.015em;line-height:1.25}
+.insight-card__body p{margin:0;font-size:14px;color:var(--text-dim)}
+
+/* --- Prose stack (section component) --- */
+.prose-stack{display:flex;flex-direction:column;gap:0;margin-top:var(--space-2)}
+.prose-block{
+  padding:var(--space-4) 0;border-bottom:1px solid var(--border);
+  animation:rise .4s var(--ease) both;animation-delay:calc(var(--i,0) * .04s);
+}
+.prose-block:last-child{border-bottom:none;padding-bottom:0}
+.prose-block:first-child{padding-top:0}
+.prose-stack--hero .prose-block:first-child{
+  padding:var(--space-4);margin-bottom:var(--space-3);
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+}
+.prose-block h4{
+  margin:0 0 var(--space-2);font-family:var(--font-display);font-size:1.1rem;font-weight:400;
+  letter-spacing:-0.015em;line-height:1.2;
+}
+.prose-block p{margin:0;font-size:15px;color:var(--text-dim);max-width:75ch}
+
+/* --- Data table --- */
+.data-panel{
+  margin-top:var(--space-2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--surface2);overflow:hidden;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 4%,transparent);
+}
+.data-panel__scroll{overflow-x:auto;max-height:min(70vh,560px);overflow-y:auto}
+.data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.data-table thead th{
+  position:sticky;top:0;z-index:1;
+  background:var(--surface3);font-family:var(--font-mono);font-size:10px;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--text-dim);text-align:left;padding:14px 18px;
+  border-bottom:2px solid color-mix(in srgb,var(--accent) 25%,var(--border));
+}
+.data-table td{padding:14px 18px;border-bottom:1px solid var(--border);vertical-align:top}
+.data-table__num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.data-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--accent-dim) 35%,transparent)}
+.data-table tbody tr{animation:rise .35s var(--ease) both;animation-delay:calc(var(--ri,0) * .03s)}
+.data-table tbody tr:hover td{background:color-mix(in srgb,var(--accent-dim) 65%,transparent)}
+.data-table tbody tr:last-child td{border-bottom:none}
+
+/* --- Timeline --- */
+.chrono{position:relative;margin-top:var(--space-2)}
+.chrono--vertical{padding-left:28px}
+.chrono--vertical::before{
+  content:'';position:absolute;left:8px;top:8px;bottom:8px;width:2px;
+  background:linear-gradient(to bottom,var(--accent),color-mix(in srgb,var(--accent) 15%,transparent));
+}
+.chrono-step{position:relative;padding:0 0 var(--space-5);animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * .05s)}
+.chrono--vertical .chrono-step:last-child{padding-bottom:0}
+.chrono-step__marker{position:absolute;left:-28px;top:4px;width:18px;height:18px;display:grid;place-items:center}
+.chrono-step__marker span{
+  width:12px;height:12px;border-radius:50%;background:var(--surface);
+  border:2px solid var(--accent);box-shadow:0 0 0 4px var(--accent-dim);
+}
+.chrono-step__label{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--accent);margin-bottom:4px;
+}
+.chrono-step p{margin:0;font-size:14px;color:var(--text-dim);max-width:65ch}
+.chrono--horizontal{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:var(--space-4);
+  overflow-x:auto;padding-bottom:var(--space-2);scroll-snap-type:x mandatory;
+}
+.chrono--horizontal::before{display:none}
+.chrono--horizontal .chrono-step{
+  scroll-snap-align:start;padding:var(--space-4);background:var(--surface2);
+  border:1px solid var(--border);border-radius:var(--radius-sm);min-height:100%;
+}
+.chrono--horizontal .chrono-step__marker{position:static;margin-bottom:var(--space-2)}
+
+/* --- Callout panel --- */
+.callout-panel{
+  display:flex;gap:var(--space-4);margin-top:var(--space-2);padding:var(--space-4) var(--space-5);
+  border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:color-mix(in srgb,var(--cl) 8%,var(--surface2));
+  border-left:4px solid var(--cl);
+}
+.callout-panel--info{--cl:var(--accent2)}
+.callout-panel--warning{--cl:#f4b942}
+.callout-panel--success{--cl:#4ade80}
+.callout-panel--spotlight{
+  padding:var(--space-5);box-shadow:var(--shadow-md);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--cl) 10%,var(--surface)),var(--surface2));
+}
+.callout-panel__badge{
+  flex-shrink:0;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--cl) 18%,transparent);
+  border:1px solid color-mix(in srgb,var(--cl) 35%,transparent);position:relative;
+}
+.callout-panel__badge::after{
+  content:'';position:absolute;inset:11px;border-radius:50%;background:var(--cl);
+}
+.callout-panel__title{font-weight:700;margin-bottom:6px;color:var(--cl);font-size:15px}
+.callout-panel p{margin:0;font-size:14px;color:var(--text-dim);max-width:70ch}
+
+/* --- Footer --- */
+.dash-footer{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);
+  margin-top:var(--space-7);padding:var(--space-5) 0;border-top:1px solid var(--border);
+}
+.dash-footer__brand{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:.06em}
+.dash-footer__meta{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim)}
+
+/* --- Theme personalities --- */
+.theme-editorial .blk--hero{border-radius:calc(var(--radius) + 4px)}
+.theme-technical .hero-masthead::after{width:100%;height:2px;opacity:.5}
+.theme-technical .blk{border-radius:var(--radius-sm)}
+.theme-technical::before{opacity:.18;background-size:32px 32px}
+.theme-minimal .hero-orb{display:none}
+.theme-minimal .blk{box-shadow:none}
+.theme-minimal .blk--hero{box-shadow:none;border-width:2px}
+.theme-minimal .dash-shell--nav .dash::before{display:none}
+.theme-vibrant .kpi,.theme-vibrant .insight-card{border-radius:var(--radius)}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:1000px){
+  .dash-shell--nav{grid-template-columns:1fr;padding-top:0}
+  .toc{
+    position:sticky;top:0;z-index:200;max-height:none;display:flex;gap:4px;align-items:center;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;background:color-mix(in srgb,var(--bg) 92%,var(--surface));
+    border-bottom:1px solid var(--border);padding:10px 0;margin:0 calc(-1 * var(--space-5));padding-left:var(--space-5);padding-right:var(--space-5);
+    grid-row:auto;
+  }
+  .toc::-webkit-scrollbar{display:none}
+  .toc-title{display:none}
+  .toc a{white-space:nowrap;flex-shrink:0;border-left:none;border-bottom:2px solid transparent;border-radius:4px 4px 0 0;padding:6px 10px;font-size:10px}
+  .toc a.active{border-left:none;border-bottom-color:var(--accent);background:var(--surface)}
+  .blk{scroll-margin-top:64px}
+}
+@media (max-width:768px){
+  .dash-shell{padding:0 var(--space-4) var(--space-7)}
+  .hero-masthead{margin-left:calc(-1 * var(--space-4));margin-right:calc(-1 * var(--space-4));padding-left:var(--space-4);padding-right:var(--space-4);min-height:min(40vh,440px)}
+  .hero-masthead::after{left:var(--space-4)}
+  .hero-orb{right:-10px;width:180px;height:180px}
+  .blk{padding:var(--space-4)}
+  .kpi--lead,.kpi-bento--spotlight .kpi--lead,.kpi-bento--spotlight .kpi:not(.kpi--lead){grid-column:span 1}
+  .insight-card--featured,.insight-deck--hero .insight-card--featured,
+  .insight-deck--hero .insight-card:not(.insight-card--featured){grid-column:span 1}
+  .insight-deck--hero{grid-template-columns:1fr}
+  .kpi-bento--spotlight{grid-template-columns:1fr}
+  .blk__tier{margin-left:0}
+}
+@media (max-width:480px){
+  .hero-meta__chip{font-size:9px;padding:5px 10px}
+  .blk__meta{gap:var(--space-1)}
+}
+</style>
+</head>
+<body class="theme-editorial mode-dark">
+<div class="dash-shell dash-shell--nav">
+  <nav class="toc" id="toc" aria-label="Section navigation"><div class="toc-title">Contents</div><a href="#section-0" data-section="0"><span class="toc__num">01</span>Introduction &amp; Setup</a><a href="#section-1" data-section="1"><span class="toc__num">02</span>Ethical Hacking Overview</a><a href="#section-2" data-section="2"><span class="toc__num">03</span>Ch 1: Getting Started — Terms &amp; F…</a><a href="#section-3" data-section="3"><span class="toc__num">04</span>Ch 1: Basic Navigation Commands</a><a href="#section-4" data-section="4"><span class="toc__num">05</span>Ch 1: Finding &amp; Modifying Files</a><a href="#section-5" data-section="5"><span class="toc__num">06</span>Ch 2: Viewing &amp; Numbering Text</a><a href="#section-6" data-section="6"><span class="toc__num">07</span>Ch 2: Filtering, Replacing &amp; Pagi…</a><a href="#section-7" data-section="7"><span class="toc__num">08</span>Ch 3: Analyzing Networks</a><a href="#section-8" data-section="8"><span class="toc__num">09</span>Ch 3: Changing Network Info &amp; DNS</a><a href="#section-9" data-section="9"><span class="toc__num">10</span>Ch 4: Adding &amp; Removing Software</a><a href="#section-10" data-section="10"><span class="toc__num">11</span>Ch 4: GUI Installers &amp; git</a><a href="#section-11" data-section="11"><span class="toc__num">12</span>Ch 5: File &amp; Directory Permissions</a><a href="#section-12" data-section="12"><span class="toc__num">13</span>Ch 5: Changing Permissions &amp; Spec…</a><a href="#section-13" data-section="13"><span class="toc__num">14</span>Ch 6: Viewing &amp; Filtering Process…</a><a href="#section-14" data-section="14"><span class="toc__num">15</span>Ch 6: Managing &amp; Scheduling Proce…</a><a href="#section-15" data-section="15"><span class="toc__num">16</span>Ch 7: Environment &amp; Shell Variabl…</a><a href="#section-16" data-section="16"><span class="toc__num">17</span>Ch 7: Shell Prompt, PATH &amp; Custom…</a><a href="#section-17" data-section="17"><span class="toc__num">18</span>Ch 8: Bash Scripting Basics</a><a href="#section-18" data-section="18"><span class="toc__num">19</span>Ch 8: Building a Port Scanner Scr…</a><a href="#section-19" data-section="19"><span class="toc__num">20</span>Ch 9: Compression &amp; Archiving</a><a href="#section-20" data-section="20"><span class="toc__num">21</span>Ch 9: Copying Storage with dd</a><a href="#section-21" data-section="21"><span class="toc__num">22</span>Ch 10: Storage Device Representat…</a><a href="#section-22" data-section="22"><span class="toc__num">23</span>Ch 10: Mounting &amp; Monitoring File…</a><a href="#section-23" data-section="23"><span class="toc__num">24</span>Ch 11: The rsyslog Logging System</a><a href="#section-24" data-section="24"><span class="toc__num">25</span>Ch 11: Log Rotation &amp; Staying Ste…</a><a href="#section-25" data-section="25"><span class="toc__num">26</span>Ch 12: Apache Web Server Service</a><a href="#section-26" data-section="26"><span class="toc__num">27</span>Ch 12: OpenSSH &amp; Raspberry Spy Pi</a><a href="#section-27" data-section="27"><span class="toc__num">28</span>Ch 12: MySQL Database Service</a><a href="#section-28" data-section="28"><span class="toc__num">29</span>Ch 12: PostgreSQL with Metasploit</a><a href="#section-29" data-section="29"><span class="toc__num">30</span>Ch 13: Anonymity &amp; The Tor Network</a><a href="#section-30" data-section="30"><span class="toc__num">31</span>Ch 13: Proxies, VPNs &amp; Encrypted …</a><a href="#section-31" data-section="31"><span class="toc__num">32</span>Ch 14: Wi-Fi Networks &amp; Terminolo…</a><a href="#section-32" data-section="32"><span class="toc__num">33</span>Ch 14: Wi-Fi Cracking with aircra…</a><a href="#section-33" data-section="33"><span class="toc__num">34</span>Ch 14: Bluetooth Scanning &amp; Recon</a><a href="#section-34" data-section="34"><span class="toc__num">35</span>Ch 15: The Linux Kernel &amp; Modules</a><a href="#section-35" data-section="35"><span class="toc__num">36</span>Ch 15: Kernel Tuning &amp; Module Man…</a><a href="#section-36" data-section="36"><span class="toc__num">37</span>Ch 16: Job Scheduling with cron</a><a href="#section-37" data-section="37"><span class="toc__num">38</span>Ch 16: Startup Scripts (rc.d)</a><a href="#section-38" data-section="38"><span class="toc__num">39</span>Ch 17: Python Fundamentals for Ha…</a><a href="#section-39" data-section="39"><span class="toc__num">40</span>Ch 17: OOP, Network Scripts &amp; Cra…</a></nav>
+  <div class="dash">
+    <header class="hero-masthead">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-orb" aria-hidden="true"></div>
+      <div class="hero-eyebrow">Dashboard</div>
+      <h1 class="hero-title">Linux Basics</h1>
+      <p class="hero-sub">Getting started with networking, scripting, and security in Kali</p>
+      <div class="hero-meta">
+    <span class="hero-meta__chip">editorial</span>
+    <span class="hero-meta__chip">40 sections</span>
+    
+    
+    <span class="hero-meta__chip">dark mode</span>
+  </div>
+    </header>
+    <main class="dash-flow" role="main">
+      <section class="blk blk--callout blk--primary" id="section-0" style="--bi:0" aria-labelledby="blk-0-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">01</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-0-title">Introduction &amp; Setup</h3><aside class="callout-panel callout-panel--info" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">Installing Kali in a Virtual Machine</div>
+      <p>Introduces hacking as the key skill set of the 21st century and the book&#39;s purpose: helping aspiring hackers gain basic Linux skills using Kali Linux. Explains why hackers use Linux (open source, transparent, granular control, most hacking tools are Linux-based) and walks through downloading Kali, setting up VirtualBox virtual machines, allocating RAM (max 25% of host) and disk (20-25GB), installing Kali, configuring the root password and GRUB bootloader.</p>
+    </div>
+  </aside>
+  </section>
+<section class="blk blk--section blk--support" id="section-1" style="--bi:1" aria-labelledby="blk-1-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">02</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 3">T3</span>
+  </div>
+  <h3 class="blk__title" id="blk-1-title">Ethical Hacking Overview</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Penetration Testing</h4>
+          <p>Legal commissioned hacks for security firms following vulnerability assessments, demonstrating the real vulnerability of a firm&#39;s network and systems.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Military &amp; Espionage</h4>
+          <p>Cyber espionage and cyber warfare operations where hackers gain access to adversaries&#39; war plans, electric grids, oil refineries, and water systems.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Growing Demand</h4>
+          <p>Both fields are rapidly growing with strong demand as organizations become increasingly security conscious and the cost of breaches rises exponentially.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-2" style="--bi:2" aria-labelledby="blk-2-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">03</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-2-title">Ch 1: Getting Started — Terms &amp; Filesystem</h3><p class="blk__lede">The terminal is the command line interface (CLI); the default shell is bash. Linux filesystem is a logical tree with / (root) at top, not physical drives like Windows.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Key Terms</h4>
+          <p>Binaries, case sensitivity, directory, home, Kali, root, script, shell, and terminal are the foundational concepts for working in Linux.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Important Subdirectories</h4>
+          <p>/root (superuser home), /etc (config files), /home (user directories), /mnt and /media (mount points), /bin (binaries), /lib (libraries).</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Logical Filesystem</h4>
+          <p>At the top is / (root of the filesystem), structured like an upside-down tree — distinct from the root user account.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-3" style="--bi:3" aria-labelledby="blk-3-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">04</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-3-title">Ch 1: Basic Navigation Commands</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>pwd</h4>
+          <p>Returns your present working directory location within the directory structure.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>whoami</h4>
+          <p>Shows which user you are currently logged in as.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>cd</h4>
+          <p>Changes directories; .. moves up one level, / goes to the root of the filesystem.</p>
+        </article><article class="prose-block" style="--i:3">
+          <h4>ls / ls -l / ls -la</h4>
+          <p>Lists directory contents; -l gives long listing with permissions, owner, size and dates; -la also shows hidden files.</p>
+        </article><article class="prose-block" style="--i:4">
+          <h4>Getting Help</h4>
+          <p>Use --help, -h, or -? for help files and man for full manual pages.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-4" style="--bi:4" aria-labelledby="blk-4-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">05</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-4-title">Ch 1: Finding &amp; Modifying Files</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Search Commands</h4>
+          <p>locate (fast, daily-updated database), whereis (binary, source, man page), which (binaries in PATH), find (most powerful — by name/date/owner/size with wildcards * ? []), grep (filters output for keywords).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>File Operations</h4>
+          <p>cat and touch create files, mkdir makes directories, cp copies, mv renames/moves, rm removes files, rmdir and rm -r remove directories.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-5" style="--bi:5" aria-labelledby="blk-5-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">06</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-5-title">Ch 2: Viewing &amp; Numbering Text</h3><p class="blk__lede">Most text files in Linux are configuration files. Examples use Snort NIDS config files.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>cat</h4>
+          <p>Displays an entire file&#39;s content, streaming to the end of the file.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>head</h4>
+          <p>Shows the first 10 lines by default; adjust the count with -n.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>tail</h4>
+          <p>Shows the last 10 lines by default; adjust the count with -n.</p>
+        </article><article class="prose-block" style="--i:3">
+          <h4>nl</h4>
+          <p>Numbers lines for easier referencing within long files.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-6" style="--bi:6" aria-labelledby="blk-6-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">07</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-6-title">Ch 2: Filtering, Replacing &amp; Paging Text</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>grep</h4>
+          <p>Filters file content for keywords, often used with piping (|) to search output.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>sed</h4>
+          <p>Stream editor that finds and replaces text: &#39;s/old/new/g&#39; for global replace, append a number for a specific occurrence.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>more / less</h4>
+          <p>more displays a page at a time (enter to advance); less is similar but allows searching with / and n for the next match.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-7" style="--bi:7" aria-labelledby="blk-7-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">08</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-7-title">Ch 3: Analyzing Networks</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>ifconfig</h4>
+          <p>Examines active network interfaces: eth0 (wired), lo (loopback 127.0.0.1), wlan0 (wireless), showing HWaddr (MAC), IP address, broadcast (Bcast), and netmask (Mask).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>iwconfig</h4>
+          <p>Displays wireless-specific info: 802.11 standards, mode (managed/monitor/master), AP association, and signal power.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-8" style="--bi:8" aria-labelledby="blk-8-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">09</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-8-title">Ch 3: Changing Network Info &amp; DNS</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Changing IP &amp; MAC</h4>
+          <p>Change IP with ifconfig eth0 [IP]; spoof MAC by taking the interface down, setting hw ether [MAC], and bringing it up. Request a DHCP address with dhclient.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Manipulating DNS</h4>
+          <p>dig gathers DNS info (ns, mx options); change DNS server by editing /etc/resolv.conf; map IP-domain pairs in /etc/hosts (useful for hijacking with dnsspoof/Ettercap).</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-9" style="--bi:9" aria-labelledby="blk-9-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">10</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-9-title">Ch 4: Adding &amp; Removing Software</h3><p class="blk__lede">apt (Advanced Packaging Tool) is the default Debian/Kali software manager. Repositories listed in /etc/apt/sources.list (avoid testing/experimental repos).</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>apt-cache search</h4>
+          <p>Checks whether a package is available in your repository.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>apt-get install / remove / purge</h4>
+          <p>install adds software, remove removes it (keeps config), purge removes config files too.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>apt-get update / upgrade</h4>
+          <p>update refreshes the package list; upgrade upgrades packages to the latest repository version.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--support" id="section-10" style="--bi:10" aria-labelledby="blk-10-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">11</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 3">T3</span>
+  </div>
+  <h3 class="blk__title" id="blk-10-title">Ch 4: GUI Installers &amp; git</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>GUI Installers</h4>
+          <p>Synaptic and Gdebi can be installed via apt-get for graphical package management.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>git clone</h4>
+          <p>Clone software not in repositories from github with git clone followed by the URL, then verify with ls -l.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-11" style="--bi:11" aria-labelledby="blk-11-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">12</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-11-title">Ch 5: File &amp; Directory Permissions</h3><p class="blk__lede">Three permission levels: r (read=4), w (write=2), x (execute=1). Users grouped for ease of administration.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>chown / chgrp</h4>
+          <p>chown changes file owner; chgrp changes group ownership.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Checking with ls -l</h4>
+          <p>First char is file type (d=directory, -=file), then three sets of rwx for owner, group, and others.</p>
+        </article></div>
+  </section>
+<section class="blk blk--callout blk--primary" id="section-12" style="--bi:12" aria-labelledby="blk-12-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">13</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-12-title">Ch 5: Changing Permissions &amp; Special Bits</h3><aside class="callout-panel callout-panel--warning" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">SUID/SGID and Privilege Escalation</div>
+      <p>chmod changes permissions via octal notation (e.g. 755) or UGO symbolic syntax (u/g/o with +/-/= and rwx). umask sets default permissions (Kali default 022 = 644 files, 755 dirs). Special permissions: SUID (4, temporary root), SGID (2, group permissions), sticky bit (outmoded). Hackers exploit SUID/SGID for privilege escalation; find them with find / -user root -perm -4000.</p>
+    </div>
+  </aside>
+  </section>
+<section class="blk blk--section blk--primary" id="section-13" style="--bi:13" aria-labelledby="blk-13-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">14</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-13-title">Ch 6: Viewing &amp; Filtering Processes</h3><p class="blk__lede">A process is a running program using resources; the kernel assigns unique PIDs.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>ps aux</h4>
+          <p>Shows all processes for all users with key columns USER, PID, %CPU, %MEM, COMMAND.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Filtering with grep</h4>
+          <p>Combine with pipes (e.g. ps aux | grep msfconsole) to find a single process.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>top</h4>
+          <p>Displays processes ordered by resource usage, refreshing dynamically every 10 seconds.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-14" style="--bi:14" aria-labelledby="blk-14-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">15</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-14-title">Ch 6: Managing &amp; Scheduling Processes</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>nice / renice</h4>
+          <p>nice influences process priority (-20 highest to +19 lowest); renice changes priority of a running process by PID.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>kill / killall</h4>
+          <p>kill stops processes with 64 signals — SIGHUP (1), SIGINT (2), SIGQUIT (3), SIGTERM (15, default), SIGKILL (9, absolute). killall kills by name.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Background &amp; Scheduling</h4>
+          <p>Run processes in background with &amp;; bring to foreground with fg. Schedule one-time jobs with the at daemon.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-15" style="--bi:15" aria-labelledby="blk-15-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">16</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-15-title">Ch 7: Environment &amp; Shell Variables</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Environment vs Shell</h4>
+          <p>Environment variables (uppercase, e.g. HOME, PATH, SHELL) are system-wide and inherited by child processes; shell variables are local.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Viewing &amp; Filtering</h4>
+          <p>View with env or set (pipe to more); filter with grep. Variables are KEY=value pairs.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>export</h4>
+          <p>Changes are session-only unless made permanent with export.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-16" style="--bi:16" aria-labelledby="blk-16-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">17</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-16-title">Ch 7: Shell Prompt, PATH &amp; Custom Variables</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>PS1 Shell Prompt</h4>
+          <p>Change the prompt with placeholders \u (user), \h (hostname), \W (working directory).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>PATH</h4>
+          <p>Controls where the shell looks for commands; add with PATH=$PATH:/new/dir (never overwrite it directly or system commands break).</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Custom Variables &amp; Stealth</h4>
+          <p>Create by assignment, view with echo $VAR, delete with unset. Set HISTSIZE=0 for stealth.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-17" style="--bi:17" aria-labelledby="blk-17-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">18</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-17-title">Ch 8: Bash Scripting Basics</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Shebang</h4>
+          <p>Start scripts with #! /bin/bash to specify the interpreter.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>echo &amp; read</h4>
+          <p>Use echo to display messages and read to capture user input into variables (referenced with $).</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Permissions &amp; Running</h4>
+          <p>Set execute permission with chmod 755, then run with ./scriptname. Comments start with #.</p>
+        </article></div>
+  </section>
+<section class="blk blk--callout blk--primary" id="section-18" style="--bi:18" aria-labelledby="blk-18-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">19</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-18-title">Ch 8: Building a Port Scanner Script</h3><aside class="callout-panel callout-panel--success" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">Real-World MySQL Port Scanner</div>
+      <p>Based on Max Butler&#39;s Aloha POS exploit (port 5505), build a script using nmap (-sT TCP connect scan, -p port) to scan for MySQL port 3306 across IP ranges. The advanced version prompts the user for starting/ending IP and port via read, stores them in variables, sends output to /dev/null for stealth, and filters results with grep for open ports — demonstrating real hacker tool creation.</p>
+    </div>
+  </aside>
+  </section>
+<section class="blk blk--table blk--primary" id="section-19" style="--bi:19" aria-labelledby="blk-19-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">20</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▤</span>Data table</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-19-title">Ch 9: Compression &amp; Archiving</h3><p class="blk__lede">tar combines files into an archive/tarball (-c create, -v verbose, -f file, -x extract, -t list). Three lossless compressors trade speed against file size.</p><div class="data-panel">
+    <div class="data-panel__scroll">
+      <table class="data-table">
+        <thead><tr><th scope="col">Tool</th><th scope="col">Extension</th><th scope="col">Characteristic</th></tr></thead>
+        <tbody><tr style="--ri:0"><td class="">gzip</td><td class="data-table__num">tar.gz</td><td class="data-table__num">Balanced; decompress with gunzip</td></tr><tr style="--ri:1"><td class="">bzip2</td><td class="data-table__num">tar.bz2</td><td class="data-table__num">Smallest/slowest; decompress with bunzip2</td></tr><tr style="--ri:2"><td class="">compress</td><td class="data-table__num">tar.Z</td><td class="data-table__num">Fastest/largest; decompress with uncompress</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-20" style="--bi:20" aria-labelledby="blk-20-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">21</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-20-title">Ch 9: Copying Storage with dd</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Bit-by-Bit Copies</h4>
+          <p>The dd command makes bit-by-bit physical copies of files, filesystems, or entire drives — including deleted files (important for forensics and recovery).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Syntax &amp; Options</h4>
+          <p>dd if=inputfile of=outputfile. Options include noerror (continue on errors) and bs (block size, default 512 bytes). Slow, so reserved for forensic investigation.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-21" style="--bi:21" aria-labelledby="blk-21-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">22</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-21-title">Ch 10: Storage Device Representation</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Device Naming</h4>
+          <p>Devices are files in /dev. SATA/SCSI drives labeled sda, sdb, sdc (major letter); partitions numbered sda1, sda2 (minor number). View with fdisk -l.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Filesystem Types</h4>
+          <p>Linux native (ext2/ext3/ext4); Windows/Mac (NTFS/FAT/exFAT/HPFS).</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Character vs Block</h4>
+          <p>Character devices (c, char-by-char like keyboards) and block devices (b, blocks like hard drives). List with lsblk.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-22" style="--bi:22" aria-labelledby="blk-22-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">23</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-22-title">Ch 10: Mounting &amp; Monitoring Filesystems</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Mount Points</h4>
+          <p>Devices must be physically and logically mounted: /mnt (internal drives), /media (external/USB). Mount with mount /dev/sdb1 /mnt; unmount with umount. Tracked in /etc/fstab.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Monitoring &amp; Repair</h4>
+          <p>Monitor free space with df; check and repair errors with fsck (must unmount first; -p auto-repairs).</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-23" style="--bi:23" aria-labelledby="blk-23-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">24</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-23-title">Ch 11: The rsyslog Logging System</h3><p class="blk__lede">Log files store events, errors, and security alerts. Linux uses the syslogd daemon (rsyslog on Debian/Kali), configured via /etc/rsyslog.conf in the format facility.priority action.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Facilities</h4>
+          <p>auth, cron, daemon, kern, lpr, mail, user reference the programs whose messages are logged.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Priorities</h4>
+          <p>Range from debug (lowest) to panic (highest); logs typically sent to the /var/log directory.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Hacker Relevance</h4>
+          <p>Logs are a trail of activity and identity — both a hacker&#39;s evidence and a target&#39;s clues.</p>
+        </article></div>
+  </section>
+<section class="blk blk--callout blk--primary" id="section-24" style="--bi:24" aria-labelledby="blk-24-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">25</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-24-title">Ch 11: Log Rotation &amp; Staying Stealthy</h3><aside class="callout-panel callout-panel--warning" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">Covering Tracks with shred</div>
+      <p>logrotate automatically archives logs to balance storage vs retention, configured in /etc/logrotate.conf (default rotate 4 weeks), renaming logs sequentially (auth.log.1, .2). For covering tracks, the shred command overwrites files multiple times (default 4, -n sets count, -f forces) making recovery much harder than simple deletion. Logging can be disabled entirely with service rsyslog stop (requires root).</p>
+    </div>
+  </aside>
+  </section>
+<section class="blk blk--section blk--primary" id="section-25" style="--bi:25" aria-labelledby="blk-25-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">26</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-25-title">Ch 12: Apache Web Server Service</h3><p class="blk__lede">A service runs in the background awaiting use. Manage with service [name] start|stop|restart.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>LAMP Stack</h4>
+          <p>Apache powers 60%+ of web servers, part of LAMP (Linux, Apache, MySQL, PHP/Perl).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Running &amp; Customizing</h4>
+          <p>Start with service apache2 start, view the default page at http://localhost, and edit /var/www/html/index.html to customize content.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Hacker Use</h4>
+          <p>Hackers use Apache to serve malware via XSS or to clone sites.</p>
+        </article></div>
+  </section>
+<section class="blk blk--callout blk--primary" id="section-26" style="--bi:26" aria-labelledby="blk-26-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">27</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-26-title">Ch 12: OpenSSH &amp; Raspberry Spy Pi</h3><aside class="callout-panel callout-panel--info" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">Remote Spying with SSH</div>
+      <p>SSH (Secure Shell) enables secure encrypted remote terminal connections, replacing insecure telnet; OpenSSH is the most widely used. Project: build a remote spy device using a Raspberry Pi (running Raspbian) with a camera module. Enable SSH via Raspberry Pi Configuration, connect via ssh pi@[IP], configure the camera with raspi-config, and capture images remotely with raspistill.</p>
+    </div>
+  </aside>
+  </section>
+<section class="blk blk--section blk--primary" id="section-27" style="--bi:27" aria-labelledby="blk-27-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">28</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-27-title">Ch 12: MySQL Database Service</h3><p class="blk__lede">MySQL is the most widely used database behind web apps — a prime hacker target containing credit cards and PII. Now owned by Oracle; the fork Maria keeps it open source.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Starting &amp; Login</h4>
+          <p>Start with service mysql start, login with mysql -u root -p (default empty password — a vulnerability).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>SQL Commands</h4>
+          <p>select, union, insert, update, delete. Show databases, use [db] to connect, show tables, describe [table], SELECT * FROM [table] to dump data.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-28" style="--bi:28" aria-labelledby="blk-28-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">29</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-28-title">Ch 12: PostgreSQL with Metasploit</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Metasploit&#39;s Default Database</h4>
+          <p>PostgreSQL is an open source relational database, the default for Metasploit, storing modules, scan results, and exploits.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Setup</h4>
+          <p>Start with service postgresql start, then msfdb init. Create user with createuser -P, database with createdb --owner, connect msfconsole with db_connect, verify with db_status.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-29" style="--bi:29" aria-labelledby="blk-29-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">30</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-29-title">Ch 13: Anonymity &amp; The Tor Network</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>How the Internet Tracks You</h4>
+          <p>IP addresses are traceable with traceroute (~15 hops) and email is scanned for keywords.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>The Onion Router (Tor)</h4>
+          <p>Developed by US Naval Research, Tor routes encrypted traffic through 7,000+ volunteer routers, each only knowing the previous hop; access the dark web (.onion domains) via the Tor browser.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Caveat</h4>
+          <p>Slower, and the NSA runs Tor routers using traffic correlation to break anonymity.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-30" style="--bi:30" aria-labelledby="blk-30-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">31</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-30-title">Ch 13: Proxies, VPNs &amp; Encrypted Email</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Proxy Servers</h4>
+          <p>Act as middlemen tagging traffic with the proxy&#39;s IP. Kali&#39;s proxychains (configured via /etc/proxychains.conf) supports single, dynamic, strict, and random chaining. Avoid free proxies — they sell your data.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>VPNs</h4>
+          <p>Encrypt all traffic and cloak your IP — popular services include NordVPN, ExpressVPN, IPVanish ($50-100/yr).</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>Encrypted Email</h4>
+          <p>ProtonMail (Swiss-based, end-to-end encrypted). No single method guarantees full anonymity.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-31" style="--bi:31" aria-labelledby="blk-31-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">32</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-31-title">Ch 14: Wi-Fi Networks &amp; Terminology</h3><p class="blk__lede">Key Wi-Fi terms: SSID/ESSID (network name), AP (access point), BSSID (AP&#39;s MAC), channels (1-14, US limited to 1-11), power, security (WEP flawed, WPA better, WPA2-PSK most secure), modes (managed/master/monitor), frequency (2.4/5GHz).</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>iwconfig</h4>
+          <p>Shows wireless interfaces and their key data.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>iwlist scan</h4>
+          <p>Scans for nearby access points within range.</p>
+        </article><article class="prose-block" style="--i:2">
+          <h4>nmcli</h4>
+          <p>Network manager CLI to view and connect to APs.</p>
+        </article></div>
+  </section>
+<section class="blk blk--callout blk--primary" id="section-32" style="--bi:32" aria-labelledby="blk-32-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">33</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-32-title">Ch 14: Wi-Fi Cracking with aircrack-ng</h3><aside class="callout-panel callout-panel--success" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">Capturing the WPA2-PSK Handshake</div>
+      <p>To crack a Wi-Fi AP, put the wireless card in monitor mode with airmon-ng start wlan0. Capture traffic and key data (BSSID, PWR, ENC, channel, ESSID) with airodump-ng. Then capture the handshake: airodump-ng captures packets, aireplay-ng deauthenticates clients forcing reauthentication to capture the WPA2-PSK four-way handshake hash, and aircrack-ng with a wordlist finds the password.</p>
+    </div>
+  </aside>
+  </section>
+<section class="blk blk--section blk--primary" id="section-33" style="--bi:33" aria-labelledby="blk-33-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">34</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-33-title">Ch 14: Bluetooth Scanning &amp; Recon</h3><p class="blk__lede">Bluetooth operates at 2.4-2.485GHz with frequency hopping (1600 hops/sec). Devices pair when in discoverable mode, exchanging a link key; each has a unique 48-bit identifier. Linux uses the BlueZ protocol stack.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>hciconfig / hcitool</h4>
+          <p>hciconfig manages adapters; hcitool scans and inquires devices.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>hcidump / sdptool / l2ping</h4>
+          <p>hcidump sniffs communication, sdptool browses services, l2ping checks reachability.</p>
+        </article></div>
+  </section>
+<section class="blk blk--callout blk--primary" id="section-34" style="--bi:34" aria-labelledby="blk-34-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">35</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-34-title">Ch 15: The Linux Kernel &amp; Modules</h3><aside class="callout-panel callout-panel--warning" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">LKMs as a Rootkit Vector</div>
+      <p>The kernel is the protected core controlling memory, CPU, and hardware, accessible only by root. Linux is a monolithic kernel allowing loadable kernel modules (LKMs) to be added/removed without rebuilding. LKMs have low-level access making them a vulnerable target — rootkits embed in the kernel via malicious LKMs (e.g. fake device drivers), giving hackers complete control. Check version with uname -a or cat /proc/version.</p>
+    </div>
+  </aside>
+  </section>
+<section class="blk blk--section blk--primary" id="section-35" style="--bi:35" aria-labelledby="blk-35-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">36</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-35-title">Ch 15: Kernel Tuning &amp; Module Management</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>sysctl</h4>
+          <p>Tunes kernel options (changes lost on reboot unless edited in /etc/sysctl.conf). Example: enable IP forwarding (net.ipv4.ip_forward=1) for man-in-the-middle attacks. Improper use can make the system unbootable.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Module Commands</h4>
+          <p>lsmod (list), modinfo (details and dependencies), modprobe -a (add) and -r (remove) which handles dependencies safely. Test loading with dmesg.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-36" style="--bi:36" aria-labelledby="blk-36-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">37</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-36-title">Ch 16: Job Scheduling with cron</h3><p class="blk__lede">The cron daemon (crond) checks the cron table (/etc/crontab) to run scheduled tasks. Seven fields: minute (0-59), hour (0-23), day of month (1-31), month (1-12), day of week (0-7), user, and command path.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Editing &amp; Examples</h4>
+          <p>Edit with crontab -e. Examples: scheduling system backups at 2am weekends, or running MySQLscanner.sh nightly.</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Shortcuts &amp; Wildcards</h4>
+          <p>Shortcuts include @daily, @midnight, @reboot. The asterisk (*) means &#39;any&#39;.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-37" style="--bi:37" aria-labelledby="blk-37-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">38</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-37-title">Ch 16: Startup Scripts (rc.d)</h3><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Runlevels</h4>
+          <p>At boot, the init daemon runs rc scripts in /etc/init.d/rc. Linux runlevels: 0 (halt), 1 (single-user), 2-5 (multiuser), 6 (reboot).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Adding Services</h4>
+          <p>Add services to start at boot with update-rc.d [service] defaults (e.g. PostgreSQL for Metasploit), verify with ps aux | grep, or install rcconf for a GUI.</p>
+        </article></div>
+  </section>
+<section class="blk blk--section blk--primary" id="section-38" style="--bi:38" aria-labelledby="blk-38-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">39</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">▣</span>Section</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-38-title">Ch 17: Python Fundamentals</h3><p class="blk__lede">Python is the most widely used hacker scripting language (sqlmap, scapy, SET, w3af) due to its 1000+ modules. Install modules with pip3 or python setup.py install. Formatting/indentation is critical.</p><div class="prose-stack"><article class="prose-block" style="--i:0">
+          <h4>Core Concepts</h4>
+          <p>Variables (strings, integers, floats, lists, dictionaries), comments (# or triple-quotes), built-in functions (print, len, range).</p>
+        </article><article class="prose-block" style="--i:1">
+          <h4>Lists &amp; Modules</h4>
+          <p>Lists are zero-indexed iterables; modules are reusable code imported with import.</p>
+        </article></div>
+  </section>
+<section class="blk blk--callout blk--primary" id="section-39" style="--bi:39" aria-labelledby="blk-39-title">
+    <div class="blk__meta">
+    <span class="blk__index" aria-hidden="true">40</span>
+    <span class="blk__type"><span class="blk__glyph" aria-hidden="true">◉</span>Callout</span>
+    <span class="blk__tier" aria-label="Prominence tier 2">T2</span>
+  </div>
+  <h3 class="blk__title" id="blk-39-title">Ch 17: OOP, Network Scripts &amp; Crackers</h3><aside class="callout-panel callout-panel--info" role="note">
+    <div class="callout-panel__badge" aria-hidden="true"></div>
+    <div class="callout-panel__content">
+      <div class="callout-panel__title">Building Hacking Tools in Python</div>
+      <p>Object-oriented programming: objects have properties (attributes) and methods (actions), grouped in classes/subclasses with inheritance. Build network tools with the socket module: a TCP client for banner-grabbing (reconnaissance to identify services/versions on ports), and a TCP listener to collect connector info. Use control statements (if/else), loops (while/for), dictionaries, and try/except exception handling to build an FTP password cracker iterating through a wordlist.</p>
+    </div>
+  </aside>
+  </section>
+    </main>
+    <footer class="dash-footer">
+      <div class="dash-footer__brand">Created by Fadzli Abdullah</div>
+      <div class="dash-footer__meta">40 sections · editorial · dark</div>
+    </footer>
+  </div>
+</div>
+<script>
+(function(){
+  var toc=document.getElementById('toc');
+  if(!toc)return;
+  var links=toc.querySelectorAll('a');
+  var sections=[];
+  links.forEach(function(link){
+    var id=link.getAttribute('href').slice(1);
+    var el=document.getElementById(id);
+    if(el)sections.push({el:el,link:link});
+  });
+  if(!sections.length)return;
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        links.forEach(function(l){l.classList.remove('active');});
+        var match=sections.find(function(s){return s.el===entry.target;});
+        if(match){
+          match.link.classList.add('active');
+          if(window.innerWidth<=1000){
+            match.link.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+          }
+        }
+      }
+    });
+  },{rootMargin:'-12% 0px -78% 0px'});
+  sections.forEach(function(s){obs.observe(s.el);});
+  links.forEach(function(link){
+    link.addEventListener('click',function(e){
+      e.preventDefault();
+      var id=link.getAttribute('href').slice(1);
+      var el=document.getElementById(id);
+      if(el){
+        el.scrollIntoView({behavior:'smooth',block:'start'});
+        history.replaceState(null,'','#'+id);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
